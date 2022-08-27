@@ -1,379 +1,504 @@
-## Table of contents
-- [Introduction to templates](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module07#introduction-to-templates)
-- [From C - parametric macros](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module07#from-c---parametric-macros)
-- [Templates](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module07#templates)
-- [Default types](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module07#default-types)
-- [Template specialization](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module07#template-specialization)
-- [Resources](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module07#resources)
+## Table of content
 
-### introduction to templates
+- [New and delete](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#new-and-delete)
+- [Stack vs heap memory](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#stack-vs-heap-memory)
+- [Pointers](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#pointers)
+- [References](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#references)
+- [Lifetime](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#lifetime)
+- [Scope](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#scope)
+- [Constant class instance in another class](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#constant-class-instance-in-another-class)
+- [Destructor called without a constructor](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#destructor-called-without-a-constructor)
+- [Streams](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#streams)
+- [Data transfer modes](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#data-transfer-modes)
+- [Text mode operations](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#text-mode-operations)
+- [Advantages of using streams](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#advantages-of-using-streams)
+- [File streams](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#file-streams)
+- [Creating file objects](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#creating-file-objects)
+- [Resources](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module01#resources)
 
-- Templates are parameterized by one or more template parameters, of three kinds: ```type template parameters```, ```non-type template parameters```, and ```template template parameters```.
 
-- **Function template** is a blueprint for defining a family of functions. The compiler uses a function template to generate a function definition when necessary. A ```function definition``` that is generated from a template is an instance or an instantiation of the template. A ```function template``` is a parametric function definition, where a particular function instance is created by one or more parameter values. The compiler generates each template instance once.
+### New and delete
 
-- Need to particularly careful when using pointer types as template arguments, as you could pass the address, instead of dereferenced value as a parameter.
+- ```malloc()``` an object does not work in C++, because it does not call the constructor of the object. Similarly, if you ```free()``` an object, it also won't call the destructor
+- ```new()``` and ```delete()``` use ```malloc()``` and ```free()``` in reality, but they also call the constructor and destructor in an appropriate way
+- ```new()``` does not take parameters. So need to think of ways to initialise values
 
-- **Template specialization** defines a behaviour that is different from the standard template. The definition of a template specialization must come
-  after a declaration or definition of the original template. The specialization must also appear before its first use. Otherwise, the program won't compile.
+> Example 1: Initialise a variable on the stack and heap
+```C++
+#include <string>
+#include <iostream>
 
-- It is possible to overload a function / template with another function / template.
-
-- **Class templates** are templates the compiler can use to create classes. Class templates are ```a powerful mechanism for generating new class types automatically```. A significant portion of the Standard Library is built entirely on the ability to define templates, particularly the ```Standard Template Library```, which includes many class and function templates.
-
-- A class template is a ```parameterized``` type - a recipe for creating a family of class types, using one or more parameters. It is not a class, but just a recipe for creating classes, because this is the reason for many of the constraints on how you define class templates.
-
-[![class_template](https://github.com/achrafelkhnissi/CPP-Modules/blob/main/images/class_template.png)](https://github.com/achrafelkhnissi/CPP-Modules/wiki/Module07)
-
-- There are many applications for class templates but they are perhaps most commonly used to define **container classes**. These are classes that can contain sets of objects of a given type, organized in a particular way. In a container class the organization of the data is independent of the type of objects stored.
-
-- Instantiation of a class template doesn't instantiate any of its member functions unless they are also used. At link time, identical instantiations generated by different translation units are merged.
-
-### From C - parametric macros
-
-- macros have limitations with the edge effect
-
-```C
-
-#include <stdio.h>
-
-int max_int (int x, int y) {return (x>=y ? x : y);}
-float max_float (float x, float y) {return (x>=y ? x : y);}
-char max_char (char x, char y) {return (x>=y ? x : y);}
-
-int foo(int x) {printf("Long computing time\n"); return x; }
-
-#define max(x, y) (((x) > = (y))? (x) : (y)) // parametric macro
-// cpp (C pre-processor) will find all the defines
-// when it has an edge effect, it can be messy
-
-int main(void)
+class Student
 {
-	int a = 21;
-	int b = 42;
+	private:
+		std::string _login;
 
-	printf("Max of %d and %d is %d\n", a, b, max_int(a, b));
-    printf("Max of %d and %d is %d\n", a, b, max(a, b));
+	public:
+		Student(std::string login) :_login(login)
+		{
+			std::cout << "Student " << this->_login << " is born" << std::endl;
+		}
 
-    float c = -1.7f;
-    float d = 4.2f;
+		~Student()
+		{
+			std::cout << "Student " << this->_login << " died" << std::endl;
+		}
+};
 
-    printf("Max of %f and %f is %f\n", c, d, max_float(c, d));
-    printf("Max of %f and %f is %f\n", c, d, max(c, d));
+int main()
+{
+	Student		bob = Student("bfubar");
+	Student*	jim = new Student("jfubar");
 
-	char e = 'a';
-	char f = 'b';
+	// Do some stuff here
 
-	printf("Max of %c and %c is %c\n", e, f, max_int(e, f));
-	printf("Max of %c and %c is %c\n", e, f, max(e, f));
+	delete jim; // jim is destroyed
 
-	//*but .....
-	printf("Max of %d and %d is %d\n", a, b, max_int(foo(a), foo(b)));
-	printf("Max of %d and %d is %d\n", a, b, max(foo(a), foo(b))); // it can be problematic when foo(a) executes twice after the macro is executed
+	return (0); // bob is destroyed
+}
+```
+
+> Result
+
+```SHELL
+Student bfubar is born
+Student jfubar is born
+Student jfubar died
+Student bfubar died
+```
+
+> Example 2: Initialise an array of classes
+```C++
+#include <string>
+#include <iostream>
+
+class Student
+{
+	private:
+		std::string _login;
+
+	public:
+		Student() :_login("ldefault")
+		{
+			std::cout << "Student " << this->_login << " is born" << std::endl;
+		}
+
+		~Student()
+		{
+			std::cout << "Student " << this->_login << " died" << std::endl;
+		}
+};
+
+int main()
+{
+	Student*	students = new Student[5]; // new() does not take parameters
+
+	// Do some stuff here
+
+	delete [] students;
 
 	return (0);
 }
-
 ```
 
-- In C, ```void *``` is an option to take in different types of data. A lot of dereferencing is required when you run a big program, which can influence program performance
+> Result
 
-```C
-struct list_s {
-	void * content;
-	size_t size; // needs to know the size to move
-	struct list * next;
-} list_t;
-
-list_t* list_new(void * content, size_t size);
-void list_delete(list ** list);
+```SHELL
+Student ldefault is born
+Student ldefault is born
+Student ldefault is born
+Student ldefault is born
+Student ldefault is born
+Student ldefault died
+Student ldefault died
+Student ldefault died
+Student ldefault died
+Student ldefault died
 ```
 
-### templates
+### Stack vs heap memory
 
-- We need to ask the compiler to instantiate our template. There are two ways: explicit instantiation and implicit instantiation
+- Both of these memories locate in the RAM. The way the memory will be assigned is different
+
+- **Stack**
+	- Has predefined size (around 2GB)
+	- **When we want to use stack memory, the stack pointer moves and allocate the size of the memory that we want, and return the stack pointer.** So the values we assign on stack will be close to each other and be assigned backwards. A stack memory allocation is one CPU instruction and very fast
+	- Once the scope in which you allocated that stack memory ends, all the memory allocated in the stack will be reclaimed
+	- Stack overflow happens when all the memory in the stack has been allocated, in which case further allocations begin overflowing into other sections of memory
+	- If you can allocate on the stack, choose stack
+
+- **Heap**
+	- Has a predefined size but it can grow
+	- Use ```new()``` keyword to allocate on the heap
+	- **Sequential memory requests may not result in sequential memory addresses being allocated**
+	- The heap allocated memory needs to be manually freed
+	- Dynamically allocated memory must be accessed through a pointer. **Dereferencing a pointer is slower than accessing a variable directly**
 
 ```C++
+class Vector
+{
+	float x, y, z;
+}
 
+int main()
+{
+	//allocate on the stack
+	int value = 5;
+	int array[5];
+	Vector vector;
+
+	// allocate on the heap
+	int* hvalue = new int;
+	hvalue = 5;
+	int* harray = new int[5];
+	Vector* hvector = new Vector();
+
+	// need to delete() all the new() allocation
+	delete hvalue;
+	delete[] harray;
+	delete hvector;
+}
+```
+
+### Pointers
+
+- Pointers are extremely important for managing and manipulating memory
+
+- **A pointer is an integer that stores a memory address**. It is the address of where that specific memory is.
+
+- The types of that pointer do not matter. It only indicates the type of data that's presumably holding. It's something we write to make our lives easier syntatically. Type does not change what a pointer is
+
+- Pointing to an invalid memory address (like 0) is perfectly fine for pointer
+
+- When putting ```&``` before a variable, we are asking the address of that variable
+
+- Dereferencing (*ptr) means accessing the data. In this way, you can write to or read from the data
+
+- Pointers themselves are also variables and stored in memory
+
+> Example: Pointer is an integer that holds a memory address
+
+```C++
+int main()
+{
+	// allocate 8 chars
+	// point the pointer buffer to the beginning of the array
+	char* buffer = new char[8];
+	memset(buffer, 0, 8);
+
+	// pointer to pointer
+	char** ptr = &buffer;
+
+	delete[] buffer;
+	return (0)
+}
+```
+
+### References
+
+- References are aliases for existing variables. It is a pointer that is ```constant``` and always ```dereferenced``` and ```never void```
+
+- Reference
+	- A way for us to reference an existing variable. But pointer can be pointing to a non-existing address
+	- References are not new variables. they don't really occupy memory or have storage
+	- ```int&``` ref = a; & is part of the type. We actually created an alias
+	- When you pass a value to a function, you are passing a copy of the value. For the destination function to change the value, you need to pass the memory address of that variable (using a reference or a pointer)
+	- ```*value++```; Because of the order of operation, it will increment first and then dereference it. What's correct is to dereference first and increment it later - ```(*value)++```
+	- If you can, use reference and it will make the source code looks cleaner
+	- Once you define a reference, you can't change what a reference is
+
+- References vs. pointer
+	- You can't change where the reference is pointing to. It will always point to the same variable
+	- You can't create a reference and let it point to nothing (uninitialised reference). Because it is constant, you can't point to something else later. But a reference can't point to nothing
+	- Advantage: when you have a reference, you are sure that it's pointing to something
+	- Reference is like a dereferenced pointer. So you don't need to add any symbol to access it
+
+- References are complimentary to pointers but they don't replace pointers. However, you can't have a reference and not initialise it to something. In comparison, using a pointer, you can point it to something that does not exist in the beginning, and change what it points to later
+
+- Pointers and references are essentially the same thing, regarding how the computer will do with them. Pointers are more flexible than references. **If something should always exist and never change, use a references. But if it should not always exist and can change, use a pointer.**
+
+> Example: Simple usage of reference vs. pointer
+
+```C++
 #include <iostream>
 
-template<typename T> // tell the compiler that we're writing a template
-
-T const & max(T const & x, T const & y) { // use the address and not a copy will save space
-	return (x >= y? x : y); // apart from a scala type, it could also used with instances of class if they've implemented the operator overload
-}
-
-int foo(int x) {
-	std::cout << "Long computing time" << std::endl;
-	return x;
-}
-
-int main(void)
+int	main()
 {
-	int a = 21;
-	int b = 42;
+	int		numberOfBalls = 42;
 
-	std::cout << "Max of " << a << " and " << b << " is ";
-	std::cout << max<int>(a, b) << std::endl; // explicit instantiation -> this is preferred
-    std::cout << "Max of " << a << " and " << b << " is ";
-    std::cout << max(a, b) << std::endl; // implicit instantiation -> it might not work for complex classes
+	int*	ballsPtr = &numberOfBalls;
+	int&	ballsRef = numberOfBalls;
+	// the reference will be pointing to the variable
+	// from this point on, you can't change what your reference is pointing to
 
-    float c = -1.7f;
-    float d = 4.2f;
+	std::cout << numberOfBalls << " " << *ballsPtr << " " << ballsRef << std::endl;
 
-    std::cout << "Max of " << c << " and " << d << " is ";
-    std::cout << max<float>(c, d) << std::endl; // explicit instantiation
-    std::cout << "Max of " << c << " and " << d << " is ";
-    std::cout << max(c, d) << std::endl; // implicit instantiation
+	*ballsPtr = 21;
+	std::cout << numberOfBalls << std::endl;
+	ballsRef = 84;
+	std::cout << numberOfBalls << std::endl;
 
-	char e = 'a';
-	char f = 'z';
-
-	std::cout << "Max of " << e << " and " << f << " is ";
-	std::cout << max<char>(e, f) << std::endl; // explicit instantiation
-	std::cout << "Max of " << e << " and " << f << " is ";
-    std::cout << max(e, f) << std::endl; // implicit instantiation
-
-    // no problem here
-
-    int ret = max<int>(foo(a), foo(b)); // explicit instantiation -> it will not be macros but actual functions, which are written by the compiler. So foo(a) and foo(b) will only be run once, and the results will be passed as parameters
-	std::cout << "Max of " << a << " and " << b << " is ";
-	std::cout << ret << std::endl;
-
-	return 0;
+	return (0);
 }
-
 ```
 
-- Compilers can also write template for classes and structures.
+> Result
 
-> template for structure
+```Shell
+42 42 42
+21
+84
+```
+
+- **Passing parameters by reference**
+
+> Example
 
 ```C++
 #include <iostream>
+#include <string>
 
-template<typename T>
-class List {
-
-public:
-    List<T>(T const & content) {
-    	// etc...
-    }
-
-    List<T>(List<T> const & list) {
-    	//etc...
-    }
-
-    ~List<T>(void) {
-        //etc...
-    }
-
-    //etc...
-
-private:
-	T * _content; // it works the same without *
-    List<T> * _next;
-};
-
-/*******************************************************/
-
-int main(void)
+void byPtr(std::string* str)
 {
-	List<int> a(42);
-	List<float> b(3.14f);
-	List<List<int>> c(a); // A list of list of integers
+	*str += " and ponies";
+}
 
-	//etc...
+void byConstPtr(std::string const * str)
+{
+	std::cout << *str << std::endl;
+}
 
-	return 0;
+void byRef(std::string& str)
+{
+	str += " and ponies";
+}
+
+void byConstRef(std::string const & str)
+{
+	std::cout << str << std::endl;
+}
+
+int main()
+{
+	std::string str = "i like butterflies";
+
+	std::cout << str << std::endl;
+	byPtr(&str);
+	byConstPtr(&str);
+
+	str = "i like otters";
+
+	std::cout << str << std::endl;
+	byRef(str);
+	byConstRef(str);
+
+	return (0);
 }
 ```
 
-### default types
-
-- `tpp` file can be used as a naming convention for templates
-
-- ```Default type``` means if I don't tell you what the type is, the compiler can assume that it's this type
-
-```C++
-
-Template<typename T = float>
-
-class Vertex {
-public:
-	Vertex (T const & x, T const & y, T const & z): _x(x), _y(y), _z(z) {}
-	~Vertex(void){}
-
-	T const & getx(void) const {return this->_x};
-    T const & gety(void) const {return this->_y};
-    T const & getz(void) const {return this->_z};
-
-    // etc...
-
-private:
-	T const _x;
-    T const _y;
-    T const _z;
-
-    Vertex(void);
-};
-
-template<typename T>
-std::ostream & operator<<(std::ostream & o, Vertex<T> const & v) {
-	std::cout.precision(1);
-	o << setiosflag(std::ios::fixed);
-	o << "Vertex( ";
-	o << v.getX() << ", ";
-	o << v.getY() << ", ";
-	o << v.getZ();
-	o << " )";
-	return o;
-}
-
-/*******************************************************/
-
-int main(void)
-{
-	Vertex<int> v1(12, 23, 34);
-	Vertex<> v2(12, 23, 34); // 12, 23, 34 will be implicitly converted to floats
-
-	std::cout << v1 << std::endl;
-    std::cout << v2 << std::endl;
-
-    return 0;
-}
-
-```
+> Result
 
 ```shell
-Vertex( 12, 23, 34);
-Vertex( 12.0, 23.0, 34.0);
-
+i like butterflies
+i like butterflies and ponies
+i like otters
+i like otters and ponies
 ```
 
-### template specialization
-
-- Full or partial template specialization are the same as overload. ```Partial specializations``` are only allowed for class templates.
-
-- A ```class template``` by itself is not a type, or an object, or any other entity. No code is generated from a source file that contains only template definitions. **In order for any code to appear, a template must be instantiated**: the template arguments must be provided so that the compiler can generate an actual class (or function, from a function template).
+> Example: const reference and pointer
 
 ```C++
+#include <iostream>
+#include <string>
 
-/***************FULL SPECIALISATION**********************/
+class Student
+{
+	private:
+		std::string _login;
 
-template <typename T, typename U>
-class Pair {
+	public:
+		Student(std::string const & login) : _login(login)
+		{
+		}
 
-public:
-	Pair<T, U>(T const & lhs, T const & rhs) : _lhs(lhs), _rhs(rhs) {
-		std::cout << "Generic template" << std::endl;
-		return;
-	}
+		std::string&	getLoginRef()
+		{
+			return this->_login;
+		}
 
-	~Pair<T, U>(void) {}
+		std::string const & getLoginRefConst() const
+		{
+			return this->_login;
+		}
 
-	T const & fst(void) const {return this->lhs;}
-    U const & snd(void) const {return this->rhs;}
+		std::string*	getLoginPtr()
+		{
+			return &(this->_login);
+		}
 
-private:
-
-	T const & _lhs;
-    U const & _rhs;
-
-    Pair<T, U>(void);
+		std::string const * getLoginPtrConst() const
+		{
+			return &(this->_login);
+		}
 };
 
-/***************PARTIAL SPECIALISATION**********************/
+int main()
+{
+	Student 	bob = Student("bfubar");
+	Student const jim = Student("jfubar");
 
-template <typename U>
-class Pair<int, U> { // syntax is different here
+	// use a const function on a non-const variable is not a problem
+	std::cout << bob.getLoginRefConst() << " " << jim.getLoginRefConst() << std::endl;
+	std::cout << *(bob.getLoginPtrConst()) << " " << *(jim.getLoginPtrConst()) << std::endl;
 
-    public:
-    Pair<T, U>(int & lhs, T const & rhs) : _lhs(lhs), _rhs(rhs) {
-        std::cout << "Int partial specialization" << std::endl;
-        return;
-    }
+	bob.getLoginRef() = "bobfubar";
+	std::cout << bob.getLoginRefConst() << std::endl;
 
-    ~Pair<T, U>(void) {}
+	*(bob.getLoginPtr()) = "bobbyfubar";
+	std::cout << bob.getLoginRefConst() << std::endl;
 
-    int     & fst(void) const {return this->lhs;}
-    U const & snd(void) const {return this->rhs;}
-
-    private:
-
-    int     & _lhs;
-    U const & _rhs;
-
-    Pair<T, U>(void);
-};
-
-/*******************************************************/
-
-template <>
-class Pair<bool, bool> { // syntax is different here
-
-public:
-    Pair<bool, bool>(bool lhs, bool rhs) : _lhs(lhs), _rhs(rhs) {
-        std::cout << "bool/ bool full specialization" << std::endl;
-        this->_n = 0;
-        this->_n |= static_cast<int>(lhs) << 0; // the first bit
-		this->_n |= static_cast<int>(rhs) << 1; // the second bit
-        return;
-    }
-
-    ~Pair<bool, bool>(void) {}
-
-	bool fst(void) const {return (this->_n & 0x01);}
-	bool snd(void) const {return (this->_n & 0x02);}
-
-private:
-
-    int     _n;
-
-    Pair<bool, bool>(void);
-};
-
-/*******************************************************/
-
-template<typename T, typename U>
-std::ostream & operator<<(std::ostream & o, Pair<T, U> const & p) {
-    o << "Pari(" << p.fst() << ", " << p.snd() << " )";
-    return o;
-}
-
-std::ostream & operator<<(std::ostream & o, Pair<bool, bool> const & p) {
-    o << std::boolalpha << "Pari(" << p.fst() << ", " << p.snd() << " )"; // std::boolalpha will print true/false instead of 1 / 0
-	return o;
-}
-
-/*******************************************************/
-
-int main(void){
-	Pair<int, int> p1(4, 2); // if one parameter matches, it will use the partial specialization
-	Pair<std::string, float> p2(std::string "Pi", 3.14f);
-	Pair<float, bool> p3(4.2f, true);
-	Pair<bool, bool> p4(true, false);
-
-	std::cout << p1 << std::endl;
-	std::cout << p2 << std::endl;
-	std::cout << p3 << std::endl;
-    std::cout << p4 << std::endl;
-
-    return 0;
+	return (0);
 }
 ```
+
+> Result
 
 ```shell
-Int partial specialization
-Generic template
-Generic template
-bool/ bool full specialization
-Pair(4, 2)
-Pair(Pi, 3.14f)
-Pair(4.2f, 1)
-Pair(true, false)
+bfubar jfubar
+bfubar jfubar
+bobfubar
+bobbyfubar
 ```
 
-### resources
-- [template classes](https://www.learncpp.com/cpp-tutorial/template-classes/ )
-- [class template - cppreference](https://en.cppreference.com/w/cpp/language/class_template)
+### Lifetime
+
+> [resource link](https://www.csee.umbc.edu/~chang/cs202.f15/Lectures/modules/m05-scope/slides.php?print)
+
+**Lifetime of a variable or object is the time period in which the variable/object has valid memory**. It is also called ```allocation method``` and ```storage duration```.
+
+- **Static**: A static variable is stored in the data segment of the ```object file``` of a program. Its lifetime is the entire duration of the program's execution.
+- **Automatic**: An automatic variable has a lifetime that begins when program execution enters the function or statement block or compound, and ends when execution leaves the block. Automatic variables are stored in a "function call stack".
+- **Dynamic**. The lifetime of a dynamic object begins when memory is allocated for the object (e.g., after calling ```malloc()``` or ```new()```), and ends when memory is deallocated (e.g., after calling ```free()``` or ```delete()```). Dynamic objects are stored in "the heap".
+
+### Scope
+
+> [resource link](https://www.csee.umbc.edu/~chang/cs202.f15/Lectures/modules/m05-scope/slides.php?print)
+
+C/C++ use lexical scoping. The scope of a declaration is the part of the program for which the declaration is in effect.
+
+- **Local scope**: visible within functions or statement block from point of declaration until the end of the block
+- **Class scope**: seen by class members
+- **Namespace scope**: visible within namespace block
+- **File scope**: visible within current text file
+- **Global scope**: visible everywhere unless "hidden"
+
+### Constant class instance in another class
+
+In a class, you can have a class attribute of another class. Defining it as ```constant``` means you can't modify it after initialization.
+
+To make sure the instance has the same lifetime as the class:
+- If you declare the instance in the heap, you have to delete it at an appropriate time
+- If you declare the instance in the stack, it's gonna die after leaving the scope
+
+### Destructor called without a constructor
+
+> [Source link](https://stackoverflow.com/questions/28427119/why-destructor-is-being-called-but-construction-not-being-called-when-passing-ob)
+
+- Passing an instance of a class by value (not by pointer or reference) invokes the copy constructor. The compiler implements the copy constructor by default if the class definition does not explicitly supply one
+- The compiler-generated copy constructor will not call one of the other constructors you've implemented. But the destructor will be invoked to clean up the copy when done.
+- When you pass an instance to another function, when the function runs, it's added to the stack to process. A copy of the instance is sent to the stack, not the actual instance. Therefore, the system will use a copy constructor to create a copy and when the local copy is out of scope, the destructor will be called. However, in this case, the default constructor is not called.
+- **In order to actually change the original instance, you need to pass the instance with a pointer or a reference**. So the function can actually access the location of the original instance and make change to that instance/data member. If such case exists, a decision needs to be made between a reference and a pointer
+
+### Streams
+
+- A stream is an abstract representation of an input device or an output device that is a sequential source or destination for data in your program. It is represented by a class type.
+- You can visualize a stream as a sequence of bytes flowing between an external device and the main memory of your computer. You can write data to an ```output stream``` and read data from an ```input stream```; some streams provide the ability for both input and output
+- **In summary, all input and output is a sequence of bytes being read from, or written to, some external device**
+- When you read data from an external device, it's up to you to interpret the data correctly. You need to know the structure and type of data in advance, and read and interpret it accordingly
+
+### Data transfer modes
+
+- There are two modes for transferring data to and from a stream: text mode and binary mode.
+- In ```text``` mode, the data is interpreted as a sequence of characters that is usually organized as one or more lines terminated by the newline character ```'\n'```. Different systems interpret the newline character differently. In Unix system, it remains a single character
+- In ```binary``` mode, there is no transformation of data. The original bytes are transferred between memory and the stream without conversion
+
+### Text mode operations
+
+- You can read and write various types of data using the extraction and insertion operators ```>>``` and ```<<```. These are formatted I/O operations that occur in text mode
+
+### Advantages of using streams
+
+- The primary reason for using streams for I/O operations is to **make the code for the operations independent of the physical device**.
+	- You don't have to worry about the detailed mechanics of each device. They are all taken care of behind the scene
+	- A program will work with a variety of disparate physical devices without necessitating changes to the source code
+
+- The physical reality of an output stream can be any device to which a sequence of bytes can be transferred. File stream I/O will typically be to a file on a disk or on a solid state device.
+
+- **The standard library defines three standard output stream objects**
+	- ```std::cout``` : standard output stream
+	- ```std::cerr``` : unbuffered standard error stream (data is written immediately to the output device)
+	- ```std::clog``` : buffered standard error stream (data will only be written when the buffer is full)
+
+- In principle, an input stream can be any serial source of data, but it's typically a disk file or the keyboard.
+
+### File streams
+
+- Streams that interact with files. There are three types of stream objects for working with files: ```ifstream```, ```ofstream```, and ```fstream```
+    - These classes have istream, ostream, and iostream as base classes, respectively
+    - An ```istream``` object represents a file input stream so you can only read it
+    - An ```ofstream``` object represents a file output stream that you can only write to it
+    - An ```fstream``` is a file stream that you can read or write
+
+- You can associate a file stream object with a physical file when you create it. You can also create a file stream object that isn't assciated with a file, and then call a function member to establish the connection with a specific file
+
+- In order to read or write a file, you must "open" the file; this attaches the file to your program via the operating system with a set of permissions that determine what you can do with it. If you create a file stream object with an initial association to a file, the file is opened and available for use immediately
+
+- A file stream has some important properties. It has a ```length```, which corresponds to the number of characters in the stream; it has a ```beginning```, which is index position of the first character in the stream; and it has an ```end```, which is the index position one beyond the last character in the stream. It also has a ```current position```, which is the index position of the character in the stream where the next read or write operation will start. The ```first character``` in a file stream is at index position 0. These properties provide a way for you to move around a file to read the particular parts that you’re interested in or to overwrite selected areas of the file.
+
+> Example
+
+```C++
+#include <iostream>
+#include <fstream>
+
+int main()
+{
+	//ifstream: input file stream
+	std::ifstream	ifs("numbers");
+	unsigned int	dst;
+	unsigned int	dst2;
+	ifs >> dst >> dst2;
+
+	std::cout << dst << " " << dst2 << std::endl;
+	ifs.close();
+
+	//-------------------------
+	//ofstream: output file stream
+	std::ofstream	ofs("test.out");
+	ofs << "i like ponies a whole damn lot" << std::endl;
+	ofs.close();
+	return (0);
+}
+```
+
+> Result
+
+```shell
+# these come from the numbers from the numbers file
+8 5
+$ cat test.out
+i like ponies a whole damn lot
+```
+
+### Creating file objects
+
+- Unlike the standard cin and cout objects, the input and output file objects must be created by the programmer
+
+---
+### Resources
+- [fstream references](http://www.cplusplus.com/reference/fstream/)
+- [iostream references](http://www.cplusplus.com/reference/iostream/)
+- [sstream references](http://www.cplusplus.com/reference/sstream/)
+- [stack vs heap memory in C++](https://www.youtube.com/watch?v=wJ1L2nSIV1s)
+- [the stack and the heap](https://www.learncpp.com/cpp-tutorial/79-the-stack-and-the-heap/)
+- [const keyword in C++](https://www.studytonight.com/cpp/const-keyword.php#)
